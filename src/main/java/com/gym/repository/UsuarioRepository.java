@@ -24,4 +24,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     
     @Query("SELECT u FROM Usuario u WHERE LOWER(u.nombres) LIKE LOWER(CONCAT('%', :nombre, '%')) OR LOWER(u.apellidos) LIKE LOWER(CONCAT('%', :apellido, '%'))")
     List<Usuario> findByNombresOrApellidos(@Param("nombre") String nombre, @Param("apellido") String apellido);
+    
+    boolean existsByMembresiaIdMembresias(Integer membresiaId);
 }

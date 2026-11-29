@@ -5,7 +5,9 @@ import com.gym.dto.UsuarioResponse;
 import com.gym.entity.Membresia;
 import com.gym.entity.Rol;
 import com.gym.entity.Usuario;
+import com.gym.repository.AsistenciaRepository;
 import com.gym.repository.MembresiaRepository;
+import com.gym.repository.PagoRepository;
 import com.gym.repository.RolRepository;
 import com.gym.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,12 @@ public class UsuarioService {
     
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PagoRepository pagoRepository;
+
+    @Autowired
+    private AsistenciaRepository asistenciaRepository;
     
     @Autowired
     private RolRepository rolRepository;
@@ -107,6 +115,9 @@ public class UsuarioService {
     public void deleteUsuario(Integer id) {
         if (!usuarioRepository.existsById(id)) {
             throw new RuntimeException("Usuario no encontrado");
+        }
+        if (pagoRepository.existsByUsuarioIdUsuarios(id) || asistenciaRepository.existsByUsuarioIdUsuarios(id)) {
+            throw new RuntimeException("No se puede eliminar el usuario porque tiene pagos o asistencias registradas");
         }
         usuarioRepository.deleteById(id);
     }

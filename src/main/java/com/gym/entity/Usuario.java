@@ -60,12 +60,12 @@ public class Usuario {
     
     // Relación con asistencias
     @JsonIgnore
-    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)
     private List<Asistencia> asistencias;
     
     // Relación con pagos
     @JsonIgnore
-    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)
     private List<Pago> pagos;
     
     // Getters y setters manuales para asegurar compatibilidad

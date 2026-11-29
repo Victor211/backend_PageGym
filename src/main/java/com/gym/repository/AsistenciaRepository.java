@@ -31,4 +31,6 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Integer>
     @Query("SELECT a FROM Asistencia a WHERE a.fechaHoraEntrada >= :inicio AND a.fechaHoraEntrada < :fin")
     List<Asistencia> findTodayAsistencias(@Param("inicio") LocalDateTime inicio,
                                           @Param("fin") LocalDateTime fin);
+    
+    boolean existsByUsuarioIdUsuarios(Integer usuarioId);
 }

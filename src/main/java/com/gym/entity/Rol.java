@@ -41,7 +41,7 @@ public class Rol {
     
     // Relación con usuarios
     @JsonIgnore
-    @OneToMany(mappedBy = "rol", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "rol", fetch = FetchType.LAZY)
     private List<Usuario> usuarios;
     
     // Getters y setters manuales para asegurar compatibilidad

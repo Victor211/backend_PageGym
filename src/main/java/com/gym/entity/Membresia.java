@@ -34,12 +34,12 @@ public class Membresia {
     
     // Relación con usuarios
     @JsonIgnore
-    @OneToMany(mappedBy = "membresia", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "membresia", fetch = FetchType.LAZY)
     private List<Usuario> usuarios;
     
     // Relación con pagos
     @JsonIgnore
-    @OneToMany(mappedBy = "membresia", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "membresia", fetch = FetchType.LAZY)
     private List<Pago> pagos;
     
     // Getters y setters manuales para asegurar compatibilidad

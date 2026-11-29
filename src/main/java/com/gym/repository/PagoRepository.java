@@ -33,4 +33,8 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
     
     @Query("SELECT p FROM Pago p WHERE p.membresia.idMembresias = :membresiaId")
     List<Pago> findByMembresiaId(@Param("membresiaId") Integer membresiaId);
+    
+    boolean existsByUsuarioIdUsuarios(Integer usuarioId);
+    
+    boolean existsByMembresiaIdMembresias(Integer membresiaId);
 }
