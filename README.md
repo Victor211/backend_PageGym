@@ -151,7 +151,11 @@ Authorization: Bearer <token>
 - `GET /api/asistencias/hoy` - Asistencias del día (Admin)
 
 ### 💰 Pagos
-- `POST /api/pagos/procesar` - Procesar pago
+- `POST /api/pagos/solicitar` - Enviar transferencia con comprobante (Cliente)
+- `POST /api/pagos/procesar` - Registrar un cobro ya aprobado (Admin)
+- `GET /api/pagos` - Todos los pagos (Admin)
+- `GET /api/pagos/{id}/comprobante` - Ver comprobante (Admin o dueño)
+- `GET /api/pagos/usuario/{id}/vigencia` - Plan activo y vencimiento
 - `GET /api/pagos/usuario/{id}` - Pagos por usuario
 - `GET /api/pagos/ingresos` - Total ingresos (Admin)
 - `PUT /api/pagos/{id}/estado` - Actualizar estado (Admin)
@@ -198,12 +202,19 @@ src/main/java/com/gym/
 3. **Auto-detección**: Sistema detecta automáticamente si debe registrar entrada o salida
 
 ### Pagos
-- **PENDIENTE**: Pago iniciado pero no completado
-- **COMPLETADO**: Pago procesado exitosamente
-- **CANCELADO**: Pago cancelado
-- **REEMBOLSADO**: Pago reembolsado
+| Estado | Significado | Puede pasar a |
+|--------|-------------|---------------|
+| `PENDIENTE` | Esperando revisión del administrador | `COMPLETADO`, `RECHAZADO`, `CANCELADO` |
+| `COMPLETADO` | Aprobado, con fecha de inicio y vencimiento | `CANCELADO` |
+| `RECHAZADO` | Rechazado, con motivo | (final) |
+| `CANCELADO` | Anulado, sin vigencia | (final) |
 
-El pago que registra un cliente queda **PENDIENTE**. La membresía se activa cuando un administrador lo pasa a **COMPLETADO** (`PUT /api/pagos/{id}/estado?estado=COMPLETADO`). Los pagos que registra un administrador se completan al instante.
+1. El cliente envía `POST /api/pagos/solicitar` como `multipart/form-data` con `membresiaId` y `comprobante` (JPG, PNG, WEBP o PDF, hasta 5 MB). Solo puede tener un pago pendiente.
+2. El administrador revisa el comprobante y usa `PUT /api/pagos/{id}/estado?estado=COMPLETADO`, o `?estado=RECHAZADO&motivo=...`.
+3. El plan corre desde el día de la aprobación, con el primer y último día incluidos. Si el cliente ya tiene días pagados, el nuevo período empieza cuando termina el anterior.
+4. Anular un pago no cambia las fechas de los períodos posteriores.
+
+El monto se guarda al registrar el pago. Los comprobantes se almacenan en la base de datos. Las fechas usan la zona horaria `America/Asuncion` (variable `APP_ZONA_HORARIA`). Para saber si un cliente está al día usa `/vigencia`; el campo `membresia` del usuario no vence por sí solo.
 
 ## 🧪 Testing
 

@@ -1,7 +1,9 @@
 package com.gym.repository;
 
 import com.gym.entity.Usuario;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -26,4 +28,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     List<Usuario> findByNombresOrApellidos(@Param("nombre") String nombre, @Param("apellido") String apellido);
     
     boolean existsByMembresiaIdMembresias(Integer membresiaId);
+
+    // Bloquea al usuario para que sus pagos se registren y resuelvan de a uno
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM Usuario u WHERE u.idUsuarios = :usuarioId")
+    Optional<Usuario> bloquearPorId(@Param("usuarioId") Integer usuarioId);
 }
