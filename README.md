@@ -19,7 +19,7 @@ Sistema completo para la gestión de un gimnasio desarrollado con **Spring Boot 
 - **Spring Security 6**
 - **Spring Data JPA**
 - **JWT (JSON Web Tokens)**
-- **MySQL 8.0**
+- **PostgreSQL**
 - **Swagger/OpenAPI 3**
 - **Maven**
 - **Lombok**
@@ -27,29 +27,35 @@ Sistema completo para la gestión de un gimnasio desarrollado con **Spring Boot 
 ## 📋 Requisitos Previos
 
 - Java 17 o superior
-- MySQL 8.0 o superior
+- PostgreSQL 12 o superior
 - Maven 3.6 o superior
 
 ## ⚙️ Configuración
 
 ### 1. Base de Datos
 
-Crear una base de datos MySQL llamada `gym_db`:
+Crear una base de datos PostgreSQL llamada `gympage`:
 
 ```sql
-CREATE DATABASE gym_db;
+CREATE DATABASE gympage;
 ```
+
+Las tablas se crean al iniciar la aplicación, y los datos iniciales los carga `DataInitializer`.
 
 ### 2. Configuración de la Aplicación
 
-Editar el archivo `src/main/resources/application.yml`:
+La conexión se configura con variables de entorno:
 
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/gym_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-    username: tu_usuario
-    password: tu_contraseña
+| Variable | Valor por defecto |
+|----------|-------------------|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/gympage` |
+| `DB_USERNAME` | `postgres` |
+| `DB_PASSWORD` | (vacío) |
+
+En PowerShell, por ejemplo:
+
+```powershell
+$env:DB_PASSWORD = "tu_contraseña"
 ```
 
 ### 3. Instalación y Ejecución
@@ -78,7 +84,6 @@ Accede a la documentación interactiva en: `http://localhost:8080/api/swagger-ui
 | Email | Contraseña | Rol |
 |-------|------------|-----|
 | admin@gimnasio.com | admin123 | ADMINISTRADOR |
-| juan.perez@email.com | cliente123 | CLIENTE |
 
 ## 🔐 Autenticación
 
@@ -188,6 +193,8 @@ src/main/java/com/gym/
 - **COMPLETADO**: Pago procesado exitosamente
 - **CANCELADO**: Pago cancelado
 - **REEMBOLSADO**: Pago reembolsado
+
+El pago que registra un cliente queda **PENDIENTE**. La membresía se activa cuando un administrador lo pasa a **COMPLETADO** (`PUT /api/pagos/{id}/estado?estado=COMPLETADO`). Los pagos que registra un administrador se completan al instante.
 
 ## 🧪 Testing
 

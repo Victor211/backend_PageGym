@@ -33,7 +33,7 @@ public class AuthService {
         
         try {
             // Verificar si el usuario existe
-            Usuario usuario = usuarioRepository.findByEmail(loginRequest.getEmail())
+            Usuario usuario = usuarioRepository.findByEmailIgnoreCase(loginRequest.getEmail())
                     .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + loginRequest.getEmail()));
             
             logger.info("✅ Usuario encontrado: {} - Rol: {}", usuario.getEmail(), usuario.getRol().getDescRol());

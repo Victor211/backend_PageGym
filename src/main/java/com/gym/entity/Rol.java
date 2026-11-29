@@ -1,5 +1,6 @@
 package com.gym.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -39,6 +40,7 @@ public class Rol {
     private LocalDateTime fechaModificacion;
     
     // Relación con usuarios
+    @JsonIgnore
     @OneToMany(mappedBy = "rol", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Usuario> usuarios;
     

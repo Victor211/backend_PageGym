@@ -35,7 +35,7 @@ public class UsuarioController {
     
     @GetMapping("/{id}")
     @Operation(summary = "Obtener usuario por ID", description = "Obtiene un usuario específico por su ID")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or @usuarioService.getUsuarioById(#id).email == authentication.name")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or #id == authentication.principal.id")
     public ResponseEntity<UsuarioResponse> getUsuarioById(@PathVariable Integer id) {
         try {
             UsuarioResponse usuario = usuarioService.getUsuarioById(id);
@@ -59,7 +59,7 @@ public class UsuarioController {
     
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar usuario", description = "Actualiza los datos de un usuario existente")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or @usuarioService.getUsuarioById(#id).email == authentication.name")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or (#id == authentication.principal.id and @usuarioService.conservaRolYMembresia(#id, #usuarioRequest))")
     public ResponseEntity<?> updateUsuario(@PathVariable Integer id, @Valid @RequestBody UsuarioRequest usuarioRequest) {
         try {
             UsuarioResponse usuario = usuarioService.updateUsuario(id, usuarioRequest);

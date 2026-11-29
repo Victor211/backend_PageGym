@@ -96,7 +96,7 @@ public class DataInitializer implements CommandLineRunner {
         }
         
         // Inicializar usuario administrador si no existe
-        if (!usuarioRepository.existsByEmail("admin@gimnasio.com") && adminRole != null) {
+        if (!usuarioRepository.existsByEmailIgnoreCase("admin@gimnasio.com") && adminRole != null) {
             System.out.println("📝 Creando usuario administrador...");
             Usuario admin = new Usuario();
             admin.setNombres("Administrador");

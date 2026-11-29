@@ -28,6 +28,7 @@ public interface AsistenciaRepository extends JpaRepository<Asistencia, Integer>
                                           @Param("fechaInicio") LocalDateTime fechaInicio,
                                           @Param("fechaFin") LocalDateTime fechaFin);
     
-    @Query("SELECT a FROM Asistencia a WHERE DATE(a.fechaHoraEntrada) = CURRENT_DATE")
-    List<Asistencia> findTodayAsistencias();
+    @Query("SELECT a FROM Asistencia a WHERE a.fechaHoraEntrada >= :inicio AND a.fechaHoraEntrada < :fin")
+    List<Asistencia> findTodayAsistencias(@Param("inicio") LocalDateTime inicio,
+                                          @Param("fin") LocalDateTime fin);
 }

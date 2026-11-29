@@ -1,5 +1,7 @@
 package com.gym.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,6 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Table(name = "membresias")
 @Data
 @NoArgsConstructor
@@ -30,10 +33,12 @@ public class Membresia {
     private Integer duracionDias;
     
     // Relación con usuarios
+    @JsonIgnore
     @OneToMany(mappedBy = "membresia", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Usuario> usuarios;
     
     // Relación con pagos
+    @JsonIgnore
     @OneToMany(mappedBy = "membresia", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Pago> pagos;
     

@@ -14,9 +14,9 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
     
     List<Pago> findByUsuarioIdUsuarios(Integer usuarioId);
     
-    List<Pago> findByEstado(String estado);
+    List<Pago> findByEstadoIgnoreCase(String estado);
     
-    List<Pago> findByMetodoPago(String metodoPago);
+    List<Pago> findByMetodoPagoIgnoreCase(String metodoPago);
     
     @Query("SELECT p FROM Pago p WHERE p.fechaPago BETWEEN :fechaInicio AND :fechaFin")
     List<Pago> findByFechaRange(@Param("fechaInicio") LocalDateTime fechaInicio, 
@@ -26,7 +26,7 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
     List<Pago> findByUsuarioAndEstado(@Param("usuarioId") Integer usuarioId, 
                                      @Param("estado") String estado);
     
-    @Query("SELECT SUM(p.membresia.precio) FROM Pago p WHERE p.estado = 'COMPLETADO' AND " +
+    @Query("SELECT SUM(p.membresia.precio) FROM Pago p WHERE UPPER(p.estado) = 'COMPLETADO' AND " +
            "p.fechaPago BETWEEN :fechaInicio AND :fechaFin")
     Double getTotalIngresosByFecha(@Param("fechaInicio") LocalDateTime fechaInicio,
                                   @Param("fechaFin") LocalDateTime fechaFin);

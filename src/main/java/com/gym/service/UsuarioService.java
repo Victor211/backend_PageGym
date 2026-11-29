@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,14 +47,14 @@ public class UsuarioService {
     }
     
     public UsuarioResponse createUsuario(UsuarioRequest request) {
-        if (usuarioRepository.existsByEmail(request.getEmail())) {
+        if (usuarioRepository.existsByEmailIgnoreCase(request.getEmail())) {
             throw new RuntimeException("Ya existe un usuario con este email");
         }
         
         Usuario usuario = new Usuario();
         usuario.setNombres(request.getNombres());
         usuario.setApellidos(request.getApellidos());
-        usuario.setEmail(request.getEmail());
+        usuario.setEmail(request.getEmail().toLowerCase(Locale.ROOT));
         usuario.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         
         Rol rol = rolRepository.findById(request.getRolId())
@@ -73,14 +75,14 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         
-        if (!usuario.getEmail().equals(request.getEmail()) && 
-            usuarioRepository.existsByEmail(request.getEmail())) {
+        if (!usuario.getEmail().equalsIgnoreCase(request.getEmail()) && 
+            usuarioRepository.existsByEmailIgnoreCase(request.getEmail())) {
             throw new RuntimeException("Ya existe un usuario con este email");
         }
         
         usuario.setNombres(request.getNombres());
         usuario.setApellidos(request.getApellidos());
-        usuario.setEmail(request.getEmail());
+        usuario.setEmail(request.getEmail().toLowerCase(Locale.ROOT));
         
         if (request.getPassword() != null && !request.getPassword().isEmpty()) {
             usuario.setPasswordHash(passwordEncoder.encode(request.getPassword()));
@@ -113,6 +115,18 @@ public class UsuarioService {
         return usuarioRepository.findByRolDesc(rolDesc).stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
+    }
+    
+    // Un usuario sin rol de administrador no puede cambiar su propio rol ni su membresía
+    public boolean conservaRolYMembresia(Integer id, UsuarioRequest request) {
+        return usuarioRepository.findById(id)
+                .map(usuario -> {
+                    Integer membresiaActual = usuario.getMembresia() != null
+                            ? usuario.getMembresia().getIdMembresias() : null;
+                    return usuario.getRol().getIdRoles().equals(request.getRolId())
+                            && Objects.equals(membresiaActual, request.getMembresiaId());
+                })
+                .orElse(false);
     }
     
     private UsuarioResponse convertToResponse(Usuario usuario) {

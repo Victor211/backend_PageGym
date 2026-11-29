@@ -45,7 +45,7 @@ public class AsistenciaController {
     
     @PostMapping("/entrada")
     @Operation(summary = "Registrar entrada", description = "Registra la entrada de un usuario al gimnasio")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('CLIENTE')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or #request.usuarioId == authentication.principal.id")
     public ResponseEntity<?> registrarEntrada(@Valid @RequestBody AsistenciaRequest request) {
         try {
             Asistencia asistencia = asistenciaService.registrarEntrada(request);
@@ -57,7 +57,7 @@ public class AsistenciaController {
     
     @PostMapping("/salida")
     @Operation(summary = "Registrar salida", description = "Registra la salida de un usuario del gimnasio")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('CLIENTE')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or #request.usuarioId == authentication.principal.id")
     public ResponseEntity<?> registrarSalida(@Valid @RequestBody AsistenciaRequest request) {
         try {
             Asistencia asistencia = asistenciaService.registrarSalida(request);
@@ -69,7 +69,7 @@ public class AsistenciaController {
     
     @PostMapping("/procesar")
     @Operation(summary = "Procesar asistencia automática", description = "Procesa automáticamente entrada o salida según el estado del usuario")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('CLIENTE')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or #request.usuarioId == authentication.principal.id")
     public ResponseEntity<?> procesarAsistencia(@Valid @RequestBody AsistenciaRequest request) {
         try {
             Asistencia asistencia = asistenciaService.procesarAsistencia(request);

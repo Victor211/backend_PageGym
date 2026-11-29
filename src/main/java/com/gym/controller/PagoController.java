@@ -12,6 +12,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -56,11 +57,14 @@ public class PagoController {
     }
     
     @PostMapping("/procesar")
-    @Operation(summary = "Procesar pago", description = "Procesa un nuevo pago de membresía")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('CLIENTE')")
-    public ResponseEntity<?> procesarPago(@Valid @RequestBody PagoRequest pagoRequest) {
+    @Operation(summary = "Procesar pago", description = "Registra un pago de membresía. Si lo registra un cliente queda PENDIENTE hasta que un administrador lo apruebe")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or #pagoRequest.usuarioId == authentication.principal.id")
+    public ResponseEntity<?> procesarPago(@Valid @RequestBody PagoRequest pagoRequest,
+                                          Authentication authentication) {
         try {
-            Pago pago = pagoService.procesarPago(pagoRequest);
+            boolean esAdministrador = authentication.getAuthorities().stream()
+                    .anyMatch(autoridad -> "ROLE_ADMINISTRADOR".equals(autoridad.getAuthority()));
+            Pago pago = pagoService.procesarPago(pagoRequest, esAdministrador);
             return ResponseEntity.status(HttpStatus.CREATED).body(pago);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body("Error: " + e.getMessage());

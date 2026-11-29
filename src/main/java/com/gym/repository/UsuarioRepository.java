@@ -12,16 +12,16 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     
-    Optional<Usuario> findByEmail(String email);
+    Optional<Usuario> findByEmailIgnoreCase(String email);
     
-    boolean existsByEmail(String email);
+    boolean existsByEmailIgnoreCase(String email);
     
-    @Query("SELECT u FROM Usuario u WHERE u.rol.descRol = :rolDesc")
+    @Query("SELECT u FROM Usuario u WHERE LOWER(u.rol.descRol) = LOWER(:rolDesc)")
     List<Usuario> findByRolDesc(@Param("rolDesc") String rolDesc);
     
     @Query("SELECT u FROM Usuario u WHERE u.membresia.idMembresias = :membresiaId")
     List<Usuario> findByMembresiaId(@Param("membresiaId") Integer membresiaId);
     
-    @Query("SELECT u FROM Usuario u WHERE u.nombres LIKE %:nombre% OR u.apellidos LIKE %:apellido%")
+    @Query("SELECT u FROM Usuario u WHERE LOWER(u.nombres) LIKE LOWER(CONCAT('%', :nombre, '%')) OR LOWER(u.apellidos) LIKE LOWER(CONCAT('%', :apellido, '%'))")
     List<Usuario> findByNombresOrApellidos(@Param("nombre") String nombre, @Param("apellido") String apellido);
 }

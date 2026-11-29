@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @Transactional
@@ -40,7 +41,7 @@ public class PagoService {
                 .orElseThrow(() -> new RuntimeException("Pago no encontrado con ID: " + id));
     }
     
-    public Pago procesarPago(PagoRequest request) {
+    public Pago procesarPago(PagoRequest request, boolean aprobado) {
         Usuario usuario = usuarioRepository.findById(request.getUsuarioId())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         
@@ -52,21 +53,28 @@ public class PagoService {
         pago.setMembresia(membresia);
         pago.setMetodoPago(request.getMetodoPago());
         pago.setFechaPago(LocalDateTime.now());
-        pago.setEstado("COMPLETADO");
-        
-        // Actualizar la membresía del usuario
-        usuario.setMembresia(membresia);
-        usuarioRepository.save(usuario);
-        
+        pago.setEstado(aprobado ? "COMPLETADO" : "PENDIENTE");
+
+        // La membresía solo se activa con un pago aprobado
+        if (aprobado) {
+            activarMembresia(pago);
+        }
+
         return pagoRepository.save(pago);
+    }
+
+    private void activarMembresia(Pago pago) {
+        Usuario usuario = pago.getUsuario();
+        usuario.setMembresia(pago.getMembresia());
+        usuarioRepository.save(usuario);
     }
     
     public List<Pago> getPagosByEstado(String estado) {
-        return pagoRepository.findByEstado(estado);
+        return pagoRepository.findByEstadoIgnoreCase(estado);
     }
     
     public List<Pago> getPagosByMetodoPago(String metodoPago) {
-        return pagoRepository.findByMetodoPago(metodoPago);
+        return pagoRepository.findByMetodoPagoIgnoreCase(metodoPago);
     }
     
     public List<Pago> getPagosByFechaRange(LocalDateTime fechaInicio, LocalDateTime fechaFin) {
@@ -82,7 +90,14 @@ public class PagoService {
         Pago pago = pagoRepository.findById(pagoId)
                 .orElseThrow(() -> new RuntimeException("Pago no encontrado"));
         
-        pago.setEstado(nuevoEstado);
+        String estado = nuevoEstado.toUpperCase(Locale.ROOT);
+
+        // Activar la membresía solo cuando el pago pasa a completado
+        if ("COMPLETADO".equals(estado) && !"COMPLETADO".equalsIgnoreCase(pago.getEstado())) {
+            activarMembresia(pago);
+        }
+
+        pago.setEstado(estado);
         return pagoRepository.save(pago);
     }
 }
