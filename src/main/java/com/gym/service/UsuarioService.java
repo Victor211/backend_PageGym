@@ -1,5 +1,6 @@
 package com.gym.service;
 
+import com.gym.dto.RegistroRequest;
 import com.gym.dto.UsuarioRequest;
 import com.gym.dto.UsuarioResponse;
 import com.gym.entity.Membresia;
@@ -15,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -79,6 +81,16 @@ public class UsuarioService {
         return convertToResponse(savedUsuario);
     }
     
+    public UsuarioResponse registrarCliente(RegistroRequest registro) {
+        if (registro.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new RuntimeException("La contraseña es demasiado larga");
+        }
+        Rol cliente = rolRepository.findByDescRol("CLIENTE")
+                .orElseThrow(() -> new RuntimeException("Rol no encontrado"));
+        return createUsuario(new UsuarioRequest(registro.nombres().trim(), registro.apellidos().trim(),
+                registro.email(), registro.password(), cliente.getIdRoles(), null));
+    }
+
     public UsuarioResponse updateUsuario(Integer id, UsuarioRequest request) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));

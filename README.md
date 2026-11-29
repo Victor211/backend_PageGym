@@ -127,6 +127,21 @@ Incluir en el header de las peticiones:
 Authorization: Bearer <token>
 ```
 
+### Registro de clientes
+```http
+POST /api/auth/registro
+Content-Type: application/json
+
+{
+  "nombres": "Ana",
+  "apellidos": "Pérez",
+  "email": "ana@ejemplo.com",
+  "password": "<mínimo 8 caracteres>"
+}
+```
+
+Es público y siempre crea una cuenta de cliente. Responde `201` con los datos del usuario; después se inicia sesión con `/api/auth/login`. Los errores de validación se devuelven como texto con el prefijo `Error:`.
+
 ## 📖 Endpoints Principales
 
 ### 👥 Usuarios
