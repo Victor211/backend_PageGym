@@ -44,18 +44,27 @@ Las tablas se crean al iniciar la aplicación, y los datos iniciales los carga `
 
 ### 2. Configuración de la Aplicación
 
-La conexión se configura con variables de entorno:
+La configuración se lee del archivo `.env` en la raíz del proyecto, que Git ignora. Créalo a partir del ejemplo y completa los valores:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Arranca la aplicación desde la raíz del proyecto para que encuentre el archivo. Si una variable también está definida en el sistema, esa tiene prioridad.
 
 | Variable | Valor por defecto |
 |----------|-------------------|
 | `DB_URL` | `jdbc:postgresql://localhost:5432/gympage` |
 | `DB_USERNAME` | `postgres` |
 | `DB_PASSWORD` | (vacío) |
+| `JWT_SECRET` | **Obligatoria.** Al menos 64 caracteres aleatorios |
+| `ADMIN_EMAIL` | `admin@gimnasio.com` |
+| `ADMIN_PASSWORD` | Sin valor. Al menos 12 caracteres; necesaria para crear el administrador |
 
-En PowerShell, por ejemplo:
+Para generar un valor para `JWT_SECRET` y pegarlo en el `.env`:
 
 ```powershell
-$env:DB_PASSWORD = "tu_contraseña"
+$b = New-Object byte[] 64; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 ```
 
 ### 3. Instalación y Ejecución
@@ -79,11 +88,11 @@ La aplicación estará disponible en: `http://localhost:8080/api`
 ### Swagger UI
 Accede a la documentación interactiva en: `http://localhost:8080/api/swagger-ui.html`
 
-### Usuarios por Defecto
+### Administrador inicial
 
-| Email | Contraseña | Rol |
-|-------|------------|-----|
-| admin@gimnasio.com | admin123 | ADMINISTRADOR |
+No hay contraseñas por defecto. Al iniciar, si no existe un usuario con el email `ADMIN_EMAIL`, se crea el administrador con la contraseña `ADMIN_PASSWORD`.
+
+Si la base de datos tiene la cuenta creada por una versión anterior con su contraseña por defecto, se reemplaza por `ADMIN_PASSWORD`. Si la variable no está definida, la aplicación no arranca.
 
 ## 🔐 Autenticación
 
@@ -94,7 +103,7 @@ Content-Type: application/json
 
 {
   "email": "admin@gimnasio.com",
-  "password": "admin123"
+  "password": "<tu ADMIN_PASSWORD>"
 }
 ```
 

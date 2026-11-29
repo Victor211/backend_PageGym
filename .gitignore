@@ -1,0 +1,5 @@
+# Compilados
+target/
+
+# Variables de entorno locales
+.env

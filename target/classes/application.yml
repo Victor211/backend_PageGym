@@ -6,11 +6,15 @@ server:
 spring:
   application:
     name: gym-management
+
+  # Lee las variables del archivo .env de la raíz del proyecto, si existe
+  config:
+    import: "optional:file:.env[.properties]"
   
   datasource:
-    url: jdbc:mysql://localhost:3306/gympage?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-    username: root
-    password: 
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/gympage}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
     # Removido driver-class-name para auto-configuración
   
   jpa:
@@ -19,17 +23,17 @@ spring:
     show-sql: true
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
-    defer-datasource-initialization: true
-  
-  sql:
-    init:
-      mode: never # Deshabilitar data.sql para usar DataInitializer
+
+# Administrador inicial (ver README)
+app:
+  admin:
+    email: ${ADMIN_EMAIL:admin@gimnasio.com}
+    password: ${ADMIN_PASSWORD:}
 
 # JWT Configuration
 jwt:
-  secret: mySecretKeyForGymManagementSystemThatIsSecureEnoughForHS512Algorithm2024
+  secret: ${JWT_SECRET:}
   expiration: 86400000 # 24 hours in milliseconds
 
 # Swagger Configuration
